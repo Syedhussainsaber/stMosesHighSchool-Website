@@ -6,38 +6,8 @@ import Link from "next/link"
 import Contact from "@/components/Contact"
 import { motion } from "framer-motion"
 import ScrollToTopButton from "@/components/common/ScrollToTopButton "
-import { getUserData } from "./api/database"
-import { useEffect,useState } from "react"
-import UsersCard from "@/components/UsersCard"
 const admission = ()=>{
 
-    const [admin, setAdmin] =  useState({})
-    const [user, setUser] = useState([])
-    useEffect(()=>{
-        setAdmin({
-            email: localStorage.getItem("email") ,
-message:localStorage.getItem("message")
-        })
-    
-    },[admin.email])
-
-
-useEffect(()=>{
-    try{
-    
-        getUserData(setUser).then((users)=>{
-            setUser(users)
-        })
-        .catch((err)=>{
-            console.log(err)
-        })
-
-    }
-catch(err){
-console.log(err)
-}
-
-},[])
     return <>
     <Navbar2/>
     <Image src={"/admission.png"} width={"1000"} height={"500"} className="academics-img" alt="Admission" />
@@ -85,22 +55,6 @@ class </li>
 </div>
 
 <Contact/>
-{
-admin.email ==="school.st.moses@gmail.com" && admin.message === "st_moses_high_school"
-?
-<div className="users-data">
-<h2>Users</h2>
-<div className="items">
-{user.map((item,i)=>{
-return (
-    
-       <UsersCard index={i+1} name= {item?.name} email={item?.email} message= {item?.message} mobileNo = {item.mobNo}/>
-   
-)
-})} 
- </div>
- </div>:<></>
-}
 <ScrollToTopButton/>
 
 

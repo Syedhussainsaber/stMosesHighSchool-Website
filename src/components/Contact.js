@@ -7,36 +7,30 @@ const [name,setName] = useState("")
 const [email,setEmail] = useState("")
 const [mobNo,setMobNo] = useState("")
 const [message,setMessage] = useState("")
+const [sending,setSending] = useState(false)
 
-const handleForm = ()=>{
+const handleForm = async (event)=>{
+event.preventDefault()
+if(sending) return
 
-const data = {
-  name:name,
-  email:email,
+setSending(true)
+const saved = await contactData({
+  name:name.trim(),
+  email:email.trim(),
   mobNo:mobNo,
   message:message
-}
-if(data.email === "school.st.moses@gmail.com" && data.name==="St Moses High School"  && message==="st_moses_high_school")
-{
-  localStorage.setItem("name","St Moses High School")
-  localStorage.setItem("email","school.st.moses@gmail.com")
-  localStorage.setItem("message","st_moses_high_school")
+})
+setSending(false)
+
+if(saved){
   setEmail("")
-  setMobNo(0)
+  setMobNo("")
   setMessage("")
   setName("")
 }
-
-else{
-  contactData(data)
-  setEmail("")
-  setMobNo(0)
-  setMessage("")
-  setName("")
 }
 
-}
-
+// Keep the limits below in step with firestore.rules.
   return (
 <>
 <div className="contact-form">
@@ -45,20 +39,20 @@ else{
 </div>
 <div className="contact-inputs">
     <form className='form-inputs' onSubmit={handleForm} >
-    <label>Name</label>
-    <input type="text" placeholder='Name' onChange={(event)=> setName(event.target.value)} value={name}  />
+    <label htmlFor="contact-name">Name</label>
+    <input id="contact-name" type="text" placeholder='Name' required maxLength={100} onChange={(event)=> setName(event.target.value)} value={name}  />
 
-    <label>Email</label>
-    <input type="email" placeholder='Email' onChange={(event)=> setEmail(event.target.value)} value={email} />
+    <label htmlFor="contact-email">Email</label>
+    <input id="contact-email" type="email" placeholder='Email' required maxLength={254} onChange={(event)=> setEmail(event.target.value)} value={email} />
 
-    <label>Mobile Number</label>
-    <input type="number" placeholder='Mobile No' onChange={(event)=> setMobNo(event.target.value)} value={mobNo}/>
+    <label htmlFor="contact-mobile">Mobile Number</label>
+    <input id="contact-mobile" type="tel" placeholder='Mobile No' required pattern="[0-9]{10}" title="10 digit mobile number" onChange={(event)=> setMobNo(event.target.value)} value={mobNo}/>
 
-<label>Message</label>
-<textarea name="message" placeholder='Message' id="message" cols="30" rows="10" onChange={(event)=> setMessage(event.target.value)} value={message}></textarea>
+<label htmlFor="message">Message</label>
+<textarea name="message" placeholder='Message' id="message" cols="30" rows="10" maxLength={2000} onChange={(event)=> setMessage(event.target.value)} value={message}></textarea>
 
+    <button type="submit" disabled={sending} className='submit-btn'>{sending ? "Submitting..." : "Submit"}</button>
     </form>
-    <button onClick={handleForm} className='submit-btn'>Submit</button>
 </div>
 
 </div>

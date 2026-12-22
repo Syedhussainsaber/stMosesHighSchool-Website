@@ -1,6 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import {getFirestore} from "firebase/firestore"
+import {connectFirestoreEmulator, getFirestore} from "firebase/firestore"
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -16,7 +16,17 @@ const firebaseConfig = {
   measurementId: "G-M78PRHGXVN"
 };
 
+// Local testing only: set NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true to use the
+// emulators and a demo project, which cannot reach live records.
+export const usingEmulators = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true"
+
 // Initialize Firebase
-export const app = initializeApp(firebaseConfig);
+export const app = initializeApp(
+  usingEmulators ? { ...firebaseConfig, projectId: "demo-stmoses" } : firebaseConfig
+);
 
 export const firestore = getFirestore(app)
+
+if (usingEmulators) {
+  connectFirestoreEmulator(firestore, "127.0.0.1", 8080)
+}

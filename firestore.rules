@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // An admin is a signed-in user whose UID has a document in `admins`.
+    // Those documents can only be created in the Firebase console.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Keep these limits in step with src/components/Contact.js.
+    function isValidEnquiry(data) {
+      return data.keys().hasOnly(['name', 'email', 'mobNo', 'message'])
+        && data.keys().hasAll(['name', 'email', 'mobNo', 'message'])
+        && data.name is string
+        && data.name.trim().size() > 0
+        && data.name.size() <= 100
+        && data.email is string
+        && data.email.size() <= 254
+        && data.email.matches('^[^@\\s]+@[^@\\s]+$')
+        && data.mobNo is string
+        && data.mobNo.matches('^[0-9]{10}$')
+        && data.message is string
+        && data.message.size() <= 2000;
+    }
+
+    // Enquiries sent from the public contact form.
+    match /users/{enquiryId} {
+      allow create: if isValidEnquiry(request.resource.data);
+      allow read: if isAdmin();
+    }
+
+    // Anything not matched above, including `admins`, is denied.
+  }
+}
