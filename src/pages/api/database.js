@@ -1,53 +1,25 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import { firestore } from "../../../firebaseConfig"
-import { addDoc, onSnapshot,collection } from "firebase/firestore"
+import { addDoc, collection } from "firebase/firestore"
 import {toast} from "react-toastify" 
 
 
 const userRef = collection(firestore,"users")
 
-export const contactData = (data)=>{
-try{
-  if(data.name !== "" && data.email!== "" && data.mobNo.length === 10 ){
-    addDoc(userRef,data).then(()=>{
-toast.success("Submitted Successfully")
-    }).catch((err)=>{
+// Resolves to true once the enquiry is saved, so the form knows it can clear.
+export const contactData = async (data)=>{
+  if(data.name === "" || data.email === "" || data.mobNo.length !== 10){
+    toast.error("Provide Sufficient Details")
+    return false
+  }
+
+  try{
+    await addDoc(userRef,data)
+    toast.success("Submitted Successfully")
+    return true
+  }
+  catch(err){
     console.log(err)
     toast.error("Something Error")
-    })
+    return false
   }
-
-  else{
-toast.error("Provide Sufficient Details")
-  }
-
-}
-catch(e){
-  console.log(e)
-  toast.error("Something Error")
-}
-}
-
-export const getUserData = (setUser)=>{
-
-  return new Promise((resolve, reject) => {
-try{
-  onSnapshot(userRef,(res)=>{
-    resolve(
-      res.docs.map((docs) => {
-        return {
-          ...docs.data(),
-          id: docs.id,
-        }
-      }
-    ))
-    })
-}
-catch(err){
-  reject()
-console.log(err)
-}
-  })
-
-
 }
